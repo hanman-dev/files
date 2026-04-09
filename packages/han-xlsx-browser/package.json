@@ -1,0 +1,77 @@
+{
+  "name": "@hannndler/xlsx-browser",
+  "version": "0.1.0",
+  "description": "Generación de XLSX en el navegador: descarga y bundlers (ESM/CJS)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/han-xlsx-browser.cjs",
+  "module": "./dist/han-xlsx-browser.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/han-xlsx-browser.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/han-xlsx-browser.cjs"
+      }
+    }
+  },
+  "files": ["dist/**/*", "LICENSE"],
+  "scripts": {
+    "prepublishOnly": "pnpm run build",
+    "dev": "vite",
+    "build": "tsc && vite build && node ../../scripts/duplicate-require-types.mjs",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests",
+    "lint": "tsc --noEmit",
+    "type-check": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "xlsx",
+    "excel",
+    "browser",
+    "download",
+    "file-saver",
+    "ooxml",
+    "xml",
+    "spreadsheet",
+    "generator"
+  ],
+  "author": "Han Documents Team",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hannndler/han-xlsx.git",
+    "directory": "packages/han-xlsx-browser"
+  },
+  "bugs": {
+    "url": "https://github.com/hannndler/han-xlsx/issues"
+  },
+  "homepage": "https://github.com/hannndler/han-xlsx/tree/main/packages/han-xlsx-browser#readme",
+  "dependencies": {
+    "@hannndler/xlsx-core": "workspace:*",
+    "fflate": "^0.8.2",
+    "file-saver": "^2.0.5"
+  },
+  "devDependencies": {
+    "@types/file-saver": "^2.0.7",
+    "@types/node": "^20.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "^5.0.2",
+    "vite": "^4.5.2",
+    "vite-plugin-dts": "^3.6.3",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

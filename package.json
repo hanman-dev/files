@@ -1,0 +1,40 @@
+{
+  "name": "han-xlsx",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monorepo XLSX/XML (core, Node, browser) — Turbo + pnpm",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "type-check": "turbo run type-check",
+    "clean": "turbo run clean",
+    "verify": "turbo run lint type-check test build && pnpm pkg:lint",
+    "pkg:lint": "pnpm -r --filter \"@hannndler/*\" exec publint --strict",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm verify && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.11",
+    "@types/node": "^20.0.0",
+    "publint": "^0.3.12",
+    "turbo": "^2.3.3",
+    "typescript": "^5.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hannndler/han-xlsx.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hannndler/han-xlsx/issues"
+  },
+  "homepage": "https://github.com/hannndler/han-xlsx#readme",
+  "license": "MIT"
+}

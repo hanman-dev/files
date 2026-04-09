@@ -1,0 +1,75 @@
+{
+  "name": "@hannndler/xlsx-node",
+  "version": "0.1.0",
+  "description": "Generación de XLSX en Node.js: escritura a disco y APIs de archivo",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/han-xlsx-node.cjs",
+  "module": "./dist/han-xlsx-node.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/han-xlsx-node.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/han-xlsx-node.cjs"
+      }
+    }
+  },
+  "files": ["dist/**/*", "LICENSE"],
+  "scripts": {
+    "prepublishOnly": "pnpm run build",
+    "dev": "vite",
+    "build": "tsc && vite build && node ../../scripts/duplicate-require-types.mjs",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests",
+    "lint": "tsc --noEmit",
+    "type-check": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "xlsx",
+    "excel",
+    "node",
+    "filesystem",
+    "ooxml",
+    "xml",
+    "spreadsheet",
+    "generator"
+  ],
+  "author": "Han Documents Team",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hannndler/han-xlsx.git",
+    "directory": "packages/han-xlsx-node"
+  },
+  "bugs": {
+    "url": "https://github.com/hannndler/han-xlsx/issues"
+  },
+  "homepage": "https://github.com/hannndler/han-xlsx/tree/main/packages/han-xlsx-node#readme",
+  "dependencies": {
+    "@hannndler/xlsx-core": "workspace:*",
+    "exceljs": "^4.4.0",
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "^5.0.2",
+    "vite": "^4.5.2",
+    "vite-plugin-dts": "^3.6.3",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
