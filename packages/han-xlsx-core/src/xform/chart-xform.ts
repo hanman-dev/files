@@ -17,6 +17,7 @@ import {
 /** IDs de eje únicos dentro de un chart part (deben coincidir entre barChart/lineChart y catAx/valAx). */
 const AXIS_CAT = 918133903;
 const AXIS_VAL = 918140143;
+const AXIS_SER = 918140144;
 
 export class ChartXform {
   private _charts: Chart[];
@@ -63,12 +64,21 @@ export class ChartXform {
     xml.openElement("c:plotArea");
     xml.selfClosingElement("c:layout");
 
-    if (chart.type === "bar") {
-      this._generateBarChart(xml, chart);
-    } else if (chart.type === "line") {
-      this._generateLineChart(xml, chart);
-    } else if (chart.type === "pie") {
-      this._generatePieChart(xml, chart);
+    switch (chart.type) {
+      case "bar":        this._generateBarChart(xml, chart);         break;
+      case "bar3D":      this._generateBar3DChart(xml, chart);       break;
+      case "line":       this._generateLineChart(xml, chart);        break;
+      case "line3D":     this._generateLine3DChart(xml, chart);      break;
+      case "pie":        this._generatePieChart(xml, chart);         break;
+      case "pie3D":      this._generatePie3DChart(xml, chart);       break;
+      // @ts-ignore — area/scatter/radar methods added in Tasks 3-5
+      case "area":       this._generateAreaChart(xml, chart);        break;
+      // @ts-ignore
+      case "scatter":    this._generateScatterChart(xml, chart);     break;
+      // @ts-ignore
+      case "radar":      this._generateRadarChart(xml, chart, "marker");  break;
+      // @ts-ignore
+      case "radarFilled": this._generateRadarChart(xml, chart, "filled"); break;
     }
 
     xml.closeElement("c:plotArea");
@@ -383,6 +393,121 @@ export class ChartXform {
     xml.selfClosingElement("c:crosses", { val: "autoZero" });
     xml.selfClosingElement("c:crossBetween", { val: "between" });
     xml.closeElement("c:valAx");
+  }
+
+  private _generateSeriesAxis(
+    xml: XmlBuilder,
+    axId: number,
+    crossAxId: number,
+  ): void {
+    xml.openElement("c:serAx");
+    xml.selfClosingElement("c:axId", { val: String(axId) });
+    xml.openElement("c:scaling");
+    xml.selfClosingElement("c:orientation", { val: "minMax" });
+    xml.closeElement("c:scaling");
+    xml.selfClosingElement("c:delete", { val: "0" });
+    xml.selfClosingElement("c:axPos", { val: "b" });
+    xml.selfClosingElement("c:tickLblPos", { val: "none" });
+    xml.selfClosingElement("c:crossAx", { val: String(crossAxId) });
+    xml.closeElement("c:serAx");
+  }
+
+  private _generateBar3DChart(xml: XmlBuilder, chart: Chart): void {
+    xml.openElement("c:bar3DChart");
+    xml.selfClosingElement("c:barDir", { val: chart.barDirection });
+    xml.selfClosingElement("c:grouping", { val: chart.barGrouping });
+    xml.selfClosingElement("c:varyColors", { val: "0" });
+    xml.selfClosingElement("c:shape", { val: "box" });
+
+    for (let i = 0; i < chart.series.length; i++) {
+      const series = chart.series[i];
+      xml.openElement("c:ser");
+      xml.selfClosingElement("c:idx", { val: String(i) });
+      xml.selfClosingElement("c:order", { val: String(i) });
+      this._generateSeriesTitle(xml, series);
+      if (series.color) {
+        xml.openElement("c:spPr");
+        xml.openElement("a:solidFill");
+        xml.selfClosingElement("a:srgbClr", { val: series.color });
+        xml.closeElement("a:solidFill");
+        xml.closeElement("c:spPr");
+      }
+      this._writeCategoryStrRef(xml, series);
+      this._writeNumRefVal(xml, series);
+      xml.closeElement("c:ser");
+    }
+
+    if (chart.showDataLabels) {
+      xml.openElement("c:dLbls");
+      xml.selfClosingElement("c:showVal", { val: "1" });
+      xml.closeElement("c:dLbls");
+    }
+
+    xml.selfClosingElement("c:axId", { val: String(AXIS_CAT) });
+    xml.selfClosingElement("c:axId", { val: String(AXIS_VAL) });
+    xml.selfClosingElement("c:axId", { val: String(AXIS_SER) });
+    xml.closeElement("c:bar3DChart");
+
+    const col = chart.barDirection === "col";
+    this._generateCategoryAxis(xml, col ? "b" : "l", AXIS_CAT, AXIS_VAL);
+    this._generateValueAxis(xml, col ? "l" : "b", AXIS_VAL, AXIS_CAT);
+    this._generateSeriesAxis(xml, AXIS_SER, AXIS_CAT);
+  }
+
+  private _generateLine3DChart(xml: XmlBuilder, chart: Chart): void {
+    xml.openElement("c:line3DChart");
+    xml.selfClosingElement("c:grouping", { val: "standard" });
+
+    for (let i = 0; i < chart.series.length; i++) {
+      const series = chart.series[i];
+      xml.openElement("c:ser");
+      xml.selfClosingElement("c:idx", { val: String(i) });
+      xml.selfClosingElement("c:order", { val: String(i) });
+      this._generateSeriesTitle(xml, series);
+      this._writeCategoryStrRef(xml, series);
+      this._writeNumRefVal(xml, series);
+      xml.closeElement("c:ser");
+    }
+
+    if (chart.showDataLabels) {
+      xml.openElement("c:dLbls");
+      xml.selfClosingElement("c:showVal", { val: "1" });
+      xml.closeElement("c:dLbls");
+    }
+
+    xml.selfClosingElement("c:axId", { val: String(AXIS_CAT) });
+    xml.selfClosingElement("c:axId", { val: String(AXIS_VAL) });
+    xml.selfClosingElement("c:axId", { val: String(AXIS_SER) });
+    xml.closeElement("c:line3DChart");
+
+    this._generateCategoryAxis(xml, "b", AXIS_CAT, AXIS_VAL);
+    this._generateValueAxis(xml, "l", AXIS_VAL, AXIS_CAT);
+    this._generateSeriesAxis(xml, AXIS_SER, AXIS_CAT);
+  }
+
+  private _generatePie3DChart(xml: XmlBuilder, chart: Chart): void {
+    xml.openElement("c:pie3DChart");
+    xml.selfClosingElement("c:varyColors", { val: "1" });
+
+    for (let i = 0; i < chart.series.length; i++) {
+      const series = chart.series[i];
+      xml.openElement("c:ser");
+      xml.selfClosingElement("c:idx", { val: String(i) });
+      xml.selfClosingElement("c:order", { val: String(i) });
+      this._generateSeriesTitle(xml, series);
+      this._writeCategoryStrRef(xml, series);
+      this._writeNumRefVal(xml, series);
+      xml.closeElement("c:ser");
+    }
+
+    if (chart.showDataLabels) {
+      xml.openElement("c:dLbls");
+      xml.selfClosingElement("c:showPercent", { val: "1" });
+      xml.closeElement("c:dLbls");
+    }
+
+    xml.closeElement("c:pie3DChart");
+    // No axes for pie charts
   }
 }
 

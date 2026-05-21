@@ -145,4 +145,41 @@ describe("ChartXform / workbook con gráfico", () => {
     ];
     expect(types.length).toBe(7);
   });
+
+  it("bar3D genera c:bar3DChart con serAx", () => {
+    const wb = new Workbook();
+    const sheet = wb.addWorksheet("D");
+    const chart = sheet.addChart("bar3D");
+    chart.addSeries({ name: "S", categories: "A1:A2", values: "B1:B2",
+      categoryLabels: ["x", "y"], valueNumbers: [1, 2] });
+    chart.setPosition("D1", "K12");
+    const xml = chartXmlFromWorkbook(wb);
+    expect(xml).toContain("c:bar3DChart");
+    expect(xml).toContain("c:serAx");
+  });
+
+  it("line3D genera c:line3DChart con serAx", () => {
+    const wb = new Workbook();
+    const sheet = wb.addWorksheet("D");
+    const chart = sheet.addChart("line3D");
+    chart.addSeries({ name: "S", categories: "A1:A2", values: "B1:B2",
+      categoryLabels: ["x", "y"], valueNumbers: [3, 4] });
+    chart.setPosition("D1", "K12");
+    const xml = chartXmlFromWorkbook(wb);
+    expect(xml).toContain("c:line3DChart");
+    expect(xml).toContain("c:serAx");
+  });
+
+  it("pie3D genera c:pie3DChart sin ejes", () => {
+    const wb = new Workbook();
+    const sheet = wb.addWorksheet("D");
+    const chart = sheet.addChart("pie3D");
+    chart.addSeries({ name: "S", categories: "A1:A2", values: "B1:B2",
+      categoryLabels: ["x", "y"], valueNumbers: [5, 6] });
+    chart.setPosition("D1", "K12");
+    const xml = chartXmlFromWorkbook(wb);
+    expect(xml).toContain("c:pie3DChart");
+    expect(xml).not.toContain("c:catAx");
+    expect(xml).not.toContain("c:valAx");
+  });
 });
