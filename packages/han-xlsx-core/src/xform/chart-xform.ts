@@ -73,6 +73,8 @@ export class ChartXform {
       case "pie3D":      this._generatePie3DChart(xml, chart); break;
       case "area":       this._generateAreaChart(xml, chart);  break;
       case "scatter":    this._generateScatterChart(xml, chart); break;
+      case "radar":       this._generateRadarChart(xml, chart, "marker"); break;
+      case "radarFilled": this._generateRadarChart(xml, chart, "filled"); break;
     }
 
     xml.closeElement("c:plotArea");
@@ -659,6 +661,40 @@ export class ChartXform {
 
     // Both axes are value axes for scatter/bubble
     this._generateValueAxis(xml, "b", AXIS_CAT, AXIS_VAL);
+    this._generateValueAxis(xml, "l", AXIS_VAL, AXIS_CAT);
+  }
+
+  private _generateRadarChart(
+    xml: XmlBuilder,
+    chart: Chart,
+    style: "marker" | "filled",
+  ): void {
+    xml.openElement("c:radarChart");
+    xml.selfClosingElement("c:radarStyle", { val: style });
+    xml.selfClosingElement("c:varyColors", { val: "0" });
+
+    for (let i = 0; i < chart.series.length; i++) {
+      const series = chart.series[i];
+      xml.openElement("c:ser");
+      xml.selfClosingElement("c:idx", { val: String(i) });
+      xml.selfClosingElement("c:order", { val: String(i) });
+      this._generateSeriesTitle(xml, series);
+      this._writeCategoryStrRef(xml, series);
+      this._writeNumRefVal(xml, series);
+      xml.closeElement("c:ser");
+    }
+
+    if (chart.showDataLabels) {
+      xml.openElement("c:dLbls");
+      xml.selfClosingElement("c:showVal", { val: "1" });
+      xml.closeElement("c:dLbls");
+    }
+
+    xml.selfClosingElement("c:axId", { val: String(AXIS_CAT) });
+    xml.selfClosingElement("c:axId", { val: String(AXIS_VAL) });
+    xml.closeElement("c:radarChart");
+
+    this._generateCategoryAxis(xml, "b", AXIS_CAT, AXIS_VAL);
     this._generateValueAxis(xml, "l", AXIS_VAL, AXIS_CAT);
   }
 

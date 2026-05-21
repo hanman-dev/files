@@ -235,4 +235,28 @@ describe("ChartXform / workbook con gráfico", () => {
     expect(xml).toContain("c:xVal");
     expect(xml).toContain("c:yVal");
   });
+
+  it("radar genera c:radarChart con radarStyle marker", () => {
+    const wb = new Workbook();
+    const sheet = wb.addWorksheet("D");
+    const chart = sheet.addChart("radar");
+    chart.addSeries({ name: "S", categories: "A1:A3", values: "B1:B3",
+      categoryLabels: ["a", "b", "c"], valueNumbers: [1, 2, 3] });
+    chart.setPosition("D1", "K12");
+    const xml = chartXmlFromWorkbook(wb);
+    expect(xml).toContain("c:radarChart");
+    expect(xml).toMatch(/radarStyle[^/]*val="marker"/);
+  });
+
+  it("radarFilled genera c:radarChart con radarStyle filled", () => {
+    const wb = new Workbook();
+    const sheet = wb.addWorksheet("D");
+    const chart = sheet.addChart("radarFilled");
+    chart.addSeries({ name: "S", categories: "A1:A3", values: "B1:B3",
+      categoryLabels: ["a", "b", "c"], valueNumbers: [1, 2, 3] });
+    chart.setPosition("D1", "K12");
+    const xml = chartXmlFromWorkbook(wb);
+    expect(xml).toContain("c:radarChart");
+    expect(xml).toMatch(/radarStyle[^/]*val="filled"/);
+  });
 });
