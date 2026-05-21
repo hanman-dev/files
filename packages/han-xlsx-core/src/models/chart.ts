@@ -20,6 +20,8 @@ export class Chart {
   private _xAxisTitle?: string;
   private _yAxisTitle?: string;
   private _barDirection: "col" | "bar" = "col";
+  private _scatterStyle: "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker" =
+    "lineMarker";
   private _barGrouping: "clustered" | "stacked" | "percentStacked" =
     "clustered";
   private _showPercent: boolean = false;
@@ -79,6 +81,10 @@ export class Chart {
 
   get showPercent(): boolean {
     return this._showPercent;
+  }
+
+  get scatterStyle(): "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker" {
+    return this._scatterStyle;
   }
 
   // ============================================
@@ -144,6 +150,13 @@ export class Chart {
     return this;
   }
 
+  setScatterStyle(
+    style: "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker",
+  ): this {
+    this._scatterStyle = style;
+    return this;
+  }
+
   // ============================================
   // Export
   // ============================================
@@ -161,6 +174,7 @@ export class Chart {
       barDirection: this._barDirection,
       barGrouping: this._barGrouping,
       showPercent: this._showPercent,
+      scatterStyle: this._scatterStyle,
     };
   }
 }

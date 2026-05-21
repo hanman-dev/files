@@ -150,7 +150,8 @@ export type ChartType =
   | "pie3D"
   | "area"
   | "scatter"
-  | "radar";
+  | "radar"
+  | "radarFilled";
 
 /**
  * Rectángulo del gráfico en la hoja (anclaje de dos celdas, como en Excel).
@@ -189,6 +190,12 @@ export interface IChartSeries {
   valueNumbers?: number[];
   /** Código de formato en `numCache` (ej. `#,##0.00`). Por defecto `General`. */
   valueFormatCode?: string;
+  /** Valores X numéricos para scatter (cache; alineados con el rango `categories`). */
+  xNumbers?: number[];
+  /** Rango A1 de tamaños de burbuja (ej. "C1:C10"). Solo para tipo scatter con bubble. */
+  bubbleSizes?: string;
+  /** Cache de tamaños de burbuja inline. Deben alinearse con `bubbleSizes`. */
+  bubbleSizeNumbers?: number[];
 }
 
 export interface IChartConfig {
@@ -206,6 +213,8 @@ export interface IChartConfig {
   barGrouping?: "clustered" | "stacked" | "percentStacked";
   // Pie specific
   showPercent?: boolean;
+  /** Estilo visual del scatter. Default: "lineMarker". */
+  scatterStyle?: "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker";
 }
 
 // ============================================

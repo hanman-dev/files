@@ -138,4 +138,11 @@ describe("ChartXform / workbook con gráfico", () => {
     expect(xml).toContain("x");
     expect(xml).toMatch(/c:pieChart/);
   });
+
+  it("ChartType acepta todos los tipos nuevos (compilación)", () => {
+    const types: import("../models/types.js").ChartType[] = [
+      "bar3D", "line3D", "pie3D", "area", "scatter", "radar", "radarFilled",
+    ];
+    expect(types.length).toBe(7);
+  });
 });
