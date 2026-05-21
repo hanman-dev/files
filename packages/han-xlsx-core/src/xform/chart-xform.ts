@@ -65,20 +65,12 @@ export class ChartXform {
     xml.selfClosingElement("c:layout");
 
     switch (chart.type) {
-      case "bar":        this._generateBarChart(xml, chart);         break;
-      case "bar3D":      this._generateBar3DChart(xml, chart);       break;
-      case "line":       this._generateLineChart(xml, chart);        break;
-      case "line3D":     this._generateLine3DChart(xml, chart);      break;
-      case "pie":        this._generatePieChart(xml, chart);         break;
-      case "pie3D":      this._generatePie3DChart(xml, chart);       break;
-      // @ts-ignore — area/scatter/radar methods added in Tasks 3-5
-      case "area":       this._generateAreaChart(xml, chart);        break;
-      // @ts-ignore
-      case "scatter":    this._generateScatterChart(xml, chart);     break;
-      // @ts-ignore
-      case "radar":      this._generateRadarChart(xml, chart, "marker");  break;
-      // @ts-ignore
-      case "radarFilled": this._generateRadarChart(xml, chart, "filled"); break;
+      case "bar":        this._generateBarChart(xml, chart);   break;
+      case "bar3D":      this._generateBar3DChart(xml, chart); break;
+      case "line":       this._generateLineChart(xml, chart);  break;
+      case "line3D":     this._generateLine3DChart(xml, chart); break;
+      case "pie":        this._generatePieChart(xml, chart);   break;
+      case "pie3D":      this._generatePie3DChart(xml, chart); break;
     }
 
     xml.closeElement("c:plotArea");
