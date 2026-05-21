@@ -7,6 +7,7 @@ import type {
   IChartSeries,
   IChartPosition,
   IChartConfig,
+  ScatterStyle,
 } from "./types.js";
 
 export class Chart {
@@ -20,8 +21,7 @@ export class Chart {
   private _xAxisTitle?: string;
   private _yAxisTitle?: string;
   private _barDirection: "col" | "bar" = "col";
-  private _scatterStyle: "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker" =
-    "lineMarker";
+  private _scatterStyle: ScatterStyle = "lineMarker";
   private _barGrouping: "clustered" | "stacked" | "percentStacked" =
     "clustered";
   private _showPercent: boolean = false;
@@ -83,7 +83,7 @@ export class Chart {
     return this._showPercent;
   }
 
-  get scatterStyle(): "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker" {
+  get scatterStyle(): ScatterStyle {
     return this._scatterStyle;
   }
 
@@ -150,9 +150,7 @@ export class Chart {
     return this;
   }
 
-  setScatterStyle(
-    style: "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker",
-  ): this {
+  setScatterStyle(style: ScatterStyle): this {
     this._scatterStyle = style;
     return this;
   }

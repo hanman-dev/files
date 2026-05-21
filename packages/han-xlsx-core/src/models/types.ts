@@ -198,6 +198,8 @@ export interface IChartSeries {
   bubbleSizeNumbers?: number[];
 }
 
+export type ScatterStyle = "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker";
+
 export interface IChartConfig {
   type: ChartType;
   title?: string;
@@ -214,7 +216,7 @@ export interface IChartConfig {
   // Pie specific
   showPercent?: boolean;
   /** Estilo visual del scatter. Default: "lineMarker". */
-  scatterStyle?: "marker" | "line" | "lineMarker" | "smooth" | "smoothMarker";
+  scatterStyle?: ScatterStyle;
 }
 
 // ============================================
