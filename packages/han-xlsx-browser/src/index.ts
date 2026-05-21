@@ -14,6 +14,9 @@ import {
 import type { IWorkbookConfig, IBuildOptions } from "@hannndler/xlsx-core";
 import saveAs from "file-saver";
 
+/** Clase base del core (sin APIs de navegador). Útil para tipos o composición. */
+export { XlsxBuilder as XlsxBuilderCore } from "@hannndler/xlsx-core";
+
 // Re-export all core types and classes
 export {
   Workbook,

@@ -1,8 +1,13 @@
+/// <reference types="vitest" />
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
 import { resolve } from "path";
 
 export default defineConfig({
+  test: {
+    include: ["src/**/*.{test,spec}.ts"],
+    environment: "node",
+  },
   plugins: [
     dts({
       insertTypesEntry: true,

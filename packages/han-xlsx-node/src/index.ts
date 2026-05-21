@@ -2,6 +2,7 @@
 // XLSX Node.js Wrapper
 // ============================================
 
+import { Readable } from "node:stream";
 import {
   XlsxBuilder as CoreBuilder,
   Workbook,
@@ -11,7 +12,10 @@ import {
   Style,
   StyleManager,
 } from "@hannndler/xlsx-core";
-import type { IWorkbookConfig, IBuildOptions } from "@hannndler/xlsx-core";
+import type { IBuildOptions } from "@hannndler/xlsx-core";
+
+/** Clase base del core (sin APIs de Node). Útil para tipos o composición. */
+export { XlsxBuilder as XlsxBuilderCore } from "@hannndler/xlsx-core";
 
 // Re-export all core types and classes
 export {
@@ -46,10 +50,6 @@ export type {
 
 // Extended Builder with Node.js methods
 export class XlsxBuilder extends CoreBuilder {
-  // ============================================
-  // Node.js specific methods
-  // ============================================
-
   /**
    * Save the workbook to a file path
    */
@@ -67,34 +67,21 @@ export class XlsxBuilder extends CoreBuilder {
   }
 
   /**
-   * Get a writable stream for the workbook
+   * Stream de lectura con el .xlsx ya generado en memoria.
+   * (Streaming real del ZIP requeriría soporte en el core.)
    */
-  toStream(options?: IBuildOptions): NodeJS.WritableStream {
-    const buffer = this.build(options);
-    const { Writable } = require("stream");
-
-    const stream = Writable.from(async (chunk, encoding, callback) => {
-      try {
-        // This is a simplified implementation
-        // For true streaming, we'd need to stream from the ZIP directly
-        callback();
-      } catch (err) {
-        callback(err);
-      }
-    });
-
-    // Write the buffer to the stream immediately
-    setImmediate(() => {
-      stream.write(Buffer.from(buffer));
-      stream.end();
-    });
-
-    return stream;
+  toReadableStream(options?: IBuildOptions): Readable {
+    const buf = Buffer.from(this.build(options));
+    return Readable.from([buf]);
   }
 
   /**
-   * Write ArrayBuffer to file
+   * @deprecated Usar {@link toReadableStream}. El XLSX no es un `WritableStream`.
    */
+  toStream(options?: IBuildOptions): Readable {
+    return this.toReadableStream(options);
+  }
+
   private async _writeFile(
     filePath: string,
     buffer: ArrayBuffer,
@@ -102,15 +89,12 @@ export class XlsxBuilder extends CoreBuilder {
     const fs = await import("fs/promises");
     const path = await import("path");
 
-    // Create directory if it doesn't exist
     const dir = path.dirname(filePath);
     await fs.mkdir(dir, { recursive: true });
 
-    // Write file
     const nodeBuffer = Buffer.from(buffer);
     await fs.writeFile(filePath, nodeBuffer);
   }
 }
 
-// Default export
 export { XlsxBuilder as default };
