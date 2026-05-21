@@ -195,4 +195,44 @@ describe("ChartXform / workbook con gráfico", () => {
     expect(xml).toContain("c:catAx");
     expect(xml).toContain("c:valAx");
   });
+
+  it("scatter genera c:scatterChart con dos valAx", () => {
+    const wb = new Workbook();
+    const sheet = wb.addWorksheet("D");
+    const chart = sheet.addChart("scatter");
+    chart.addSeries({
+      name: "S",
+      categories: "A1:A3",
+      values: "B1:B3",
+      xNumbers: [1, 2, 3],
+      valueNumbers: [4, 5, 6],
+    });
+    chart.setPosition("D1", "K12");
+    const xml = chartXmlFromWorkbook(wb);
+    expect(xml).toContain("c:scatterChart");
+    expect(xml).toContain("c:xVal");
+    expect(xml).toContain("c:yVal");
+    expect((xml.match(/c:valAx/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("scatter con bubbleSizes genera c:bubbleChart", () => {
+    const wb = new Workbook();
+    const sheet = wb.addWorksheet("D");
+    const chart = sheet.addChart("scatter");
+    chart.addSeries({
+      name: "S",
+      categories: "A1:A3",
+      values: "B1:B3",
+      xNumbers: [1, 2, 3],
+      valueNumbers: [4, 5, 6],
+      bubbleSizes: "C1:C3",
+      bubbleSizeNumbers: [10, 20, 30],
+    });
+    chart.setPosition("D1", "K12");
+    const xml = chartXmlFromWorkbook(wb);
+    expect(xml).toContain("c:bubbleChart");
+    expect(xml).toContain("c:bubbleSize");
+    expect(xml).toContain("c:xVal");
+    expect(xml).toContain("c:yVal");
+  });
 });

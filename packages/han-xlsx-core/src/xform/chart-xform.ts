@@ -72,6 +72,7 @@ export class ChartXform {
       case "pie":        this._generatePieChart(xml, chart);   break;
       case "pie3D":      this._generatePie3DChart(xml, chart); break;
       case "area":       this._generateAreaChart(xml, chart);  break;
+      case "scatter":    this._generateScatterChart(xml, chart); break;
     }
 
     xml.closeElement("c:plotArea");
@@ -227,6 +228,90 @@ export class ChartXform {
     xml.closeElement("c:numCache");
     xml.closeElement("c:numRef");
     xml.closeElement("c:val");
+  }
+
+  private _writeXValNumRef(xml: XmlBuilder, series: IChartSeries): void {
+    const rangeA1 = series.categories;
+    xml.openElement("c:xVal");
+    xml.openElement("c:numRef");
+    xml.openElement("c:f");
+    xml.text(this._sheetFormula(rangeA1));
+    xml.closeElement("c:f");
+    xml.openElement("c:numCache");
+    xml.openElement("c:formatCode");
+    xml.text("General");
+    xml.closeElement("c:formatCode");
+    const nums = series.xNumbers ?? this._readValueNumbers(rangeA1);
+    const count = nums?.length ?? countPointsInRange(rangeA1);
+    xml.selfClosingElement("c:ptCount", { val: String(count) });
+    if (nums) {
+      for (let i = 0; i < nums.length; i++) {
+        xml.openElement("c:pt", { idx: String(i) });
+        xml.openElement("c:v");
+        xml.text(String(nums[i] ?? 0));
+        xml.closeElement("c:v");
+        xml.closeElement("c:pt");
+      }
+    }
+    xml.closeElement("c:numCache");
+    xml.closeElement("c:numRef");
+    xml.closeElement("c:xVal");
+  }
+
+  private _writeYValNumRef(xml: XmlBuilder, series: IChartSeries): void {
+    const rangeA1 = series.values;
+    const formatCode = series.valueFormatCode ?? "General";
+    xml.openElement("c:yVal");
+    xml.openElement("c:numRef");
+    xml.openElement("c:f");
+    xml.text(this._sheetFormula(rangeA1));
+    xml.closeElement("c:f");
+    xml.openElement("c:numCache");
+    xml.openElement("c:formatCode");
+    xml.text(formatCode);
+    xml.closeElement("c:formatCode");
+    const nums = series.valueNumbers ?? this._readValueNumbers(rangeA1);
+    const count = nums?.length ?? countPointsInRange(rangeA1);
+    xml.selfClosingElement("c:ptCount", { val: String(count) });
+    if (nums) {
+      for (let i = 0; i < nums.length; i++) {
+        xml.openElement("c:pt", { idx: String(i) });
+        xml.openElement("c:v");
+        xml.text(String(nums[i] ?? 0));
+        xml.closeElement("c:v");
+        xml.closeElement("c:pt");
+      }
+    }
+    xml.closeElement("c:numCache");
+    xml.closeElement("c:numRef");
+    xml.closeElement("c:yVal");
+  }
+
+  private _writeBubbleSize(xml: XmlBuilder, series: IChartSeries): void {
+    const rangeA1 = series.bubbleSizes ?? series.values;
+    const nums = series.bubbleSizeNumbers;
+    xml.openElement("c:bubbleSize");
+    xml.openElement("c:numRef");
+    xml.openElement("c:f");
+    xml.text(this._sheetFormula(rangeA1));
+    xml.closeElement("c:f");
+    if (nums) {
+      xml.openElement("c:numCache");
+      xml.openElement("c:formatCode");
+      xml.text("General");
+      xml.closeElement("c:formatCode");
+      xml.selfClosingElement("c:ptCount", { val: String(nums.length) });
+      for (let i = 0; i < nums.length; i++) {
+        xml.openElement("c:pt", { idx: String(i) });
+        xml.openElement("c:v");
+        xml.text(String(nums[i]));
+        xml.closeElement("c:v");
+        xml.closeElement("c:pt");
+      }
+      xml.closeElement("c:numCache");
+    }
+    xml.closeElement("c:numRef");
+    xml.closeElement("c:bubbleSize");
   }
 
   private _readCategoryLabels(rangeA1: string): string[] | undefined {
@@ -518,6 +603,62 @@ export class ChartXform {
     xml.closeElement("c:areaChart");
 
     this._generateCategoryAxis(xml, "b", AXIS_CAT, AXIS_VAL);
+    this._generateValueAxis(xml, "l", AXIS_VAL, AXIS_CAT);
+  }
+
+  private _generateScatterChart(xml: XmlBuilder, chart: Chart): void {
+    const isBubble = chart.series.some(
+      (s) => s.bubbleSizes !== undefined || s.bubbleSizeNumbers !== undefined,
+    );
+
+    if (isBubble) {
+      xml.openElement("c:bubbleChart");
+      xml.selfClosingElement("c:varyColors", { val: "0" });
+
+      for (let i = 0; i < chart.series.length; i++) {
+        const series = chart.series[i];
+        xml.openElement("c:ser");
+        xml.selfClosingElement("c:idx", { val: String(i) });
+        xml.selfClosingElement("c:order", { val: String(i) });
+        this._generateSeriesTitle(xml, series);
+        this._writeXValNumRef(xml, series);
+        this._writeYValNumRef(xml, series);
+        this._writeBubbleSize(xml, series);
+        xml.closeElement("c:ser");
+      }
+    } else {
+      xml.openElement("c:scatterChart");
+      xml.selfClosingElement("c:scatterStyle", { val: chart.scatterStyle });
+
+      for (let i = 0; i < chart.series.length; i++) {
+        const series = chart.series[i];
+        xml.openElement("c:ser");
+        xml.selfClosingElement("c:idx", { val: String(i) });
+        xml.selfClosingElement("c:order", { val: String(i) });
+        this._generateSeriesTitle(xml, series);
+        this._writeXValNumRef(xml, series);
+        this._writeYValNumRef(xml, series);
+        xml.closeElement("c:ser");
+      }
+    }
+
+    if (chart.showDataLabels) {
+      xml.openElement("c:dLbls");
+      xml.selfClosingElement("c:showVal", { val: "1" });
+      xml.closeElement("c:dLbls");
+    }
+
+    xml.selfClosingElement("c:axId", { val: String(AXIS_CAT) });
+    xml.selfClosingElement("c:axId", { val: String(AXIS_VAL) });
+
+    if (isBubble) {
+      xml.closeElement("c:bubbleChart");
+    } else {
+      xml.closeElement("c:scatterChart");
+    }
+
+    // Both axes are value axes for scatter/bubble
+    this._generateValueAxis(xml, "b", AXIS_CAT, AXIS_VAL);
     this._generateValueAxis(xml, "l", AXIS_VAL, AXIS_CAT);
   }
 
