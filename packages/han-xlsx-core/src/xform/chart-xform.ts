@@ -71,6 +71,7 @@ export class ChartXform {
       case "line3D":     this._generateLine3DChart(xml, chart); break;
       case "pie":        this._generatePieChart(xml, chart);   break;
       case "pie3D":      this._generatePie3DChart(xml, chart); break;
+      case "area":       this._generateAreaChart(xml, chart);  break;
     }
 
     xml.closeElement("c:plotArea");
@@ -475,6 +476,49 @@ export class ChartXform {
     this._generateCategoryAxis(xml, "b", AXIS_CAT, AXIS_VAL);
     this._generateValueAxis(xml, "l", AXIS_VAL, AXIS_CAT);
     this._generateSeriesAxis(xml, AXIS_SER, AXIS_CAT);
+  }
+
+  private _generateAreaChart(xml: XmlBuilder, chart: Chart): void {
+    const grouping =
+      chart.barGrouping === "percentStacked"
+        ? "percentStacked"
+        : chart.barGrouping === "stacked"
+          ? "stacked"
+          : "standard";
+
+    xml.openElement("c:areaChart");
+    xml.selfClosingElement("c:grouping", { val: grouping });
+
+    for (let i = 0; i < chart.series.length; i++) {
+      const series = chart.series[i];
+      xml.openElement("c:ser");
+      xml.selfClosingElement("c:idx", { val: String(i) });
+      xml.selfClosingElement("c:order", { val: String(i) });
+      this._generateSeriesTitle(xml, series);
+      if (series.color) {
+        xml.openElement("c:spPr");
+        xml.openElement("a:solidFill");
+        xml.selfClosingElement("a:srgbClr", { val: series.color });
+        xml.closeElement("a:solidFill");
+        xml.closeElement("c:spPr");
+      }
+      this._writeCategoryStrRef(xml, series);
+      this._writeNumRefVal(xml, series);
+      xml.closeElement("c:ser");
+    }
+
+    if (chart.showDataLabels) {
+      xml.openElement("c:dLbls");
+      xml.selfClosingElement("c:showVal", { val: "1" });
+      xml.closeElement("c:dLbls");
+    }
+
+    xml.selfClosingElement("c:axId", { val: String(AXIS_CAT) });
+    xml.selfClosingElement("c:axId", { val: String(AXIS_VAL) });
+    xml.closeElement("c:areaChart");
+
+    this._generateCategoryAxis(xml, "b", AXIS_CAT, AXIS_VAL);
+    this._generateValueAxis(xml, "l", AXIS_VAL, AXIS_CAT);
   }
 
   private _generatePie3DChart(xml: XmlBuilder, chart: Chart): void {
